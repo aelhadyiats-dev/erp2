@@ -498,6 +498,13 @@ def get_batches_from_stock_ledger_entries(searchfields, txt, filters, start=0, p
 		.limit(page_len)
 	)
 
+	if not filters.get("is_inward"):
+		if filters.get("posting_date"):
+			query = query.where(stock_ledger_entry.posting_date <= filters.get("posting_date"))
+
+		if filters.get("posting_time"):
+			query = query.where(stock_ledger_entry.posting_time <= filters.get("posting_time"))
+
 	if not filters.get("include_expired_batches"):
 		query = query.where((batch_table.expiry_date >= expiry_date) | (batch_table.expiry_date.isnull()))
 
@@ -550,6 +557,13 @@ def get_batches_from_serial_and_batch_bundle(searchfields, txt, filters, start=0
 		.offset(start)
 		.limit(page_len)
 	)
+
+	if not filters.get("is_inward"):
+		if filters.get("posting_date"):
+			bundle_query = bundle_query.where(stock_ledger_entry.posting_date <= filters.get("posting_date"))
+
+		if filters.get("posting_time"):
+			bundle_query = bundle_query.where(stock_ledger_entry.posting_time <= filters.get("posting_time"))
 
 	if not filters.get("include_expired_batches"):
 		bundle_query = bundle_query.where(
